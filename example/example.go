@@ -1,4 +1,4 @@
-// +build !minimal
+// +build !minimal,!polar
 
 package main
 

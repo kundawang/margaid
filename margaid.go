@@ -61,6 +61,7 @@ func New(width, height int, options ...Option) *Margaid {
 			X2Axis: Lin,
 			Y1Axis: Lin,
 			Y2Axis: Lin,
+			RAxis:  Lin,
 		},
 
 		ranges: map[Axis]minmax{
@@ -68,6 +69,7 @@ func New(width, height int, options ...Option) *Margaid {
 			Y1Axis: defaultRange,
 			X2Axis: defaultRange,
 			Y2Axis: defaultRange,
+			RAxis:  defaultRange,
 		},
 
 		colorScheme: 198,

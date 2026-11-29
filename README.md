@@ -16,6 +16,8 @@ Plots are drawn using straight lines, smooth lines or bars.
 
 Each axis has a fixed or automatic range, linear or log projection, configurable labels and optional grid lines.
 
+Polar data — ordered angle/radius samples such as direction-finding tracks — can be drawn as continuous polar curves with radial ticks, angular direction spokes and a counter-clockwise direction arrow. Angles are given in degrees (0° along the positive X axis, increasing counter-clockwise) and the radius range is set explicitly.
+
 Plot colors are automatically picked for each new plot, trying to spread them in hue and saturation to get a good mix.
 
 There is no clever layout or layering going on. Each new command draws on top of the results from previous commands.
@@ -121,3 +123,32 @@ func main() {
 
 ## Documentation
 For more details, check the [reference documentation](https://pkg.go.dev/github.com/erkkah/margaid).
+
+## Polar plots
+
+![Polar plot](example/polar.svg)
+
+Polar plots take an ordered series where X is the angle in degrees and Y is the radius. The radius range is passed explicitly to `Polar` and shared by `PolarAxis`:
+
+```go
+track := margaid.NewSeries()
+track.Add(
+    margaid.MakeValue(350, 2),
+    margaid.MakeValue(10, 2),   // crosses the 0/360 degree boundary
+    margaid.MakeValue(90, 2),
+)
+
+diagram := margaid.New(600, 600)
+diagram.Polar(track, 0, 2)                       // series, min radius, max radius
+diagram.PolarAxis(diagram.ValueTicker('f', 1, 1), true, "Direction finding")
+diagram.Render(os.Stdout)
+```
+
+Angles are unwrapped along the shortest direction, so the 350°→10° pair is joined by its short 20° arc instead of a line through the center. Each segment is subdivided into short chord steps, keeping the curve on its true arc. Invalid samples follow explicit rules:
+
+* A negative radius is reflected through the origin: `(r, angle)` becomes `(-r, angle+180°)`, then range-checked.
+* Non-finite angles or radii (`NaN`, `±Inf`) are dropped and break the curve.
+* Radii outside the explicit range are dropped and break the curve, rather than being clamped to the edge.
+* An empty series, or one without any valid samples, draws nothing.
+
+Ordinary XY plots are unaffected by polar drawing and can be used exactly as before.
