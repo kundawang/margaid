@@ -154,6 +154,10 @@ func (svg *SVG) Render() string {
 	svg.brackets.CloseAll()
 	result := svg.brackets.String()
 	svg.brackets = br.New()
+	// The next drawing round starts from the default style, like a
+	// freshly constructed SVG does.
+	svg.attributes = makeSVG().attributes
+	svg.styleInSync = false
 	return result
 }
 
@@ -249,6 +253,18 @@ func (svg *SVG) Polyline(points ...struct{ X, Y float64 }) *SVG {
 		path.WriteString(fmt.Sprintf("L%s,%s ", ftos(p.X), ftos(p.Y)))
 	}
 	return svg.Path(path.String())
+}
+
+// Circle adds a circle at x, y with radius r
+func (svg *SVG) Circle(x, y, radius float64) *SVG {
+	svg.updateStyle()
+	svg.brackets.Add("circle", br.Attributes{
+		"cx":            ftos(x),
+		"cy":            ftos(y),
+		"r":             ftos(radius),
+		"vector-effect": "non-scaling-stroke",
+	})
+	return svg
 }
 
 // Rect adds a rect defined by x, y, width and height

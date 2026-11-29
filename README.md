@@ -12,7 +12,7 @@ It's also the word "diagraM" spelled backwards.
 
 Margaid plots series of data to an SVG image. Series can be capped by size or time to simplify realtime data collection.
 
-Plots are drawn using straight lines, smooth lines or bars.
+Plots are drawn using straight lines, smooth lines, bars or swarms of dots. Swarm plots keep every sample on its true X position and spread overlapping samples perpendicular to a baseline.
 
 Each axis has a fixed or automatic range, linear or log projection, configurable labels and optional grid lines.
 
@@ -121,3 +121,32 @@ func main() {
 
 ## Documentation
 For more details, check the [reference documentation](https://pkg.go.dev/github.com/erkkah/margaid).
+
+### Swarm plots
+
+![Swarm plot](example/swarm.svg)
+
+When many samples share or nearly share the same X value, a line or a bar hides how dense the data is. `Swarm` draws one dot per sample instead, keeping each dot on its true projection and spreading the dots vertically around a baseline so that they do not cover each other:
+
+```go
+observations := margaid.NewSeries(margaid.Titled("Run times"))
+observations.Add(
+    margaid.MakeValue(1, 0),
+    margaid.MakeValue(1, 0),
+    margaid.MakeValue(1, 0),
+    margaid.MakeValue(2, 0),
+)
+
+diagram := margaid.New(800, 600)
+diagram.Swarm(observations,
+    margaid.UsingBaseline(50),     // Y value of the baseline line
+    margaid.UsingDotRadius(4),     // dot radius in pixels (default 3)
+)
+diagram.Legend(margaid.RightTop)
+```
+
+The X part of each value is projected through the selected X axis (use `UsingAxes` to pick another pair, including the secondary axes), while the Y part is ignored: every sample is one observation of its X value, placed relative to the baseline. Series color, legend entries, the inset and padding work like in the other plot types, and a swarm can be overlaid with lines, bars or other swarms.
+
+Layout is deterministic: samples are placed in series order, each at the first free spot, alternating up and down around the baseline. A spot is free when the dot is fully inside the plotting area and does not overlap a dot already placed on the same level, so no two dots of a series overlap as long as the area has room. Dots are kept inside the frame even when the baseline is on or outside an edge. With more samples than the area can hold, a deterministic fallback places the dot overlapping the fewest existing dots, so a very dense swarm degrades gracefully instead of drawing outside the frame. Non-finite X values and values that cannot be projected (such as `<= 0` on a log axis) are skipped; an invalid log axis range is reported like in the other plots.
+
+`Swarm` is also available with `-tags swarm` in `example/swarm.go`.

@@ -19,6 +19,10 @@ type plotOptions struct {
 	yAxis       Axis
 	marker      string
 	strokeWidth float32
+
+	baseline    float64
+	hasBaseline bool
+	swarmRadius float64
 }
 
 // Using is the base type for plotting options
@@ -57,6 +61,24 @@ func UsingMarker(marker string) Using {
 func UsingStrokeWidth(width float32) Using {
 	return func(o *plotOptions) {
 		o.strokeWidth = width
+	}
+}
+
+// UsingBaseline selects the Y value of the line along which swarm
+// samples are spread. The baseline lies on the selected Y axis and is
+// where a sample sits when nothing else occupies that spot.
+func UsingBaseline(y float64) Using {
+	return func(o *plotOptions) {
+		o.baseline = y
+		o.hasBaseline = true
+	}
+}
+
+// UsingDotRadius sets the radius in pixels of the dots drawn by Swarm.
+// Negative, zero or non-finite values fall back to the default.
+func UsingDotRadius(radius float64) Using {
+	return func(o *plotOptions) {
+		o.swarmRadius = radius
 	}
 }
 
