@@ -251,6 +251,55 @@ func (svg *SVG) Polyline(points ...struct{ X, Y float64 }) *SVG {
 	return svg.Path(path.String())
 }
 
+// Segment adds a straight line from x0,y0 to x1,y1 as a standalone
+// path element. Unlike Path, consecutive segments are never merged, so
+// each segment keeps its own element and style.
+func (svg *SVG) Segment(x0, y0, x1, y1 float64) *SVG {
+	svg.updateStyle()
+	svg.brackets.Add("path", br.Attributes{
+		"d":             fmt.Sprintf("M%s,%s L%s,%s ", ftos(x0), ftos(y0), ftos(x1), ftos(y1)),
+		"vector-effect": "non-scaling-stroke",
+	})
+	return svg
+}
+
+// Polygon adds a closed polygon from a list of points.
+// Unlike Path, consecutive polygons are never merged into a
+// single element, so each polygon keeps the current style.
+func (svg *SVG) Polygon(points ...struct{ X, Y float64 }) *SVG {
+	if len(points) < 3 {
+		return svg
+	}
+
+	var path strings.Builder
+	first := points[0]
+	path.WriteString(fmt.Sprintf("M%s,%s ", ftos(first.X), ftos(first.Y)))
+
+	for _, p := range points[1:] {
+		path.WriteString(fmt.Sprintf("L%s,%s ", ftos(p.X), ftos(p.Y)))
+	}
+	path.WriteString("Z ")
+
+	svg.updateStyle()
+	svg.brackets.Add("path", br.Attributes{
+		"d":             path.String(),
+		"vector-effect": "non-scaling-stroke",
+	})
+	return svg
+}
+
+// Circle adds a circle at x, y with radius r
+func (svg *SVG) Circle(x, y, radius float64) *SVG {
+	svg.updateStyle()
+	svg.brackets.Add("circle", br.Attributes{
+		"cx":            ftos(x),
+		"cy":            ftos(y),
+		"r":             ftos(radius),
+		"vector-effect": "non-scaling-stroke",
+	})
+	return svg
+}
+
 // Rect adds a rect defined by x, y, width and height
 func (svg *SVG) Rect(x, y, width, height float64) *SVG {
 	svg.updateStyle()
@@ -334,6 +383,17 @@ func (svg *SVG) Transform(transforms ...Transform) *SVG {
 // Fill sets current fill style
 func (svg *SVG) Fill(fill string) *SVG {
 	svg.setAttribute("fill", fill)
+	return svg
+}
+
+// FillOpacity sets the current fill opacity, [0..1].
+// Setting the opacity to 1 resets to the default, fully opaque.
+func (svg *SVG) FillOpacity(opacity float64) *SVG {
+	if opacity >= 1 {
+		svg.setAttribute("fill-opacity", "")
+	} else {
+		svg.setAttribute("fill-opacity", strconv.FormatFloat(opacity, 'f', -1, 64))
+	}
 	return svg
 }
 

@@ -18,6 +18,11 @@ type plotOptions struct {
 	xAxis  Axis
 	yAxis  Axis
 	marker string
+	title  string
+
+	vectorScale     float64
+	arrowHeadLength float64
+	arrowHeadWidth  float64
 }
 
 // Using is the base type for plotting options
@@ -27,6 +32,10 @@ func getPlotOptions(using []Using) plotOptions {
 	options := plotOptions{
 		xAxis: XAxis,
 		yAxis: YAxis,
+
+		vectorScale:     defaultVectorScale,
+		arrowHeadLength: defaultArrowHeadLength,
+		arrowHeadWidth:  defaultArrowHeadWidth,
 	}
 
 	for _, u := range using {

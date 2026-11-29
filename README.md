@@ -12,7 +12,7 @@ It's also the word "diagraM" spelled backwards.
 
 Margaid plots series of data to an SVG image. Series can be capped by size or time to simplify realtime data collection.
 
-Plots are drawn using straight lines, smooth lines or bars.
+Plots are drawn using straight lines, smooth lines or bars. Vector fields can be overlaid using arrows with per-sample direction and length.
 
 Each axis has a fixed or automatic range, linear or log projection, configurable labels and optional grid lines.
 
@@ -121,3 +121,24 @@ func main() {
 
 ## Documentation
 For more details, check the [reference documentation](https://pkg.go.dev/github.com/erkkah/margaid).
+
+### Vector fields
+
+`VectorField` draws one arrow per sample, for data where position, direction and magnitude matter (wind, currents, gradients). Each `Vector` pairs a position with its horizontal and vertical components:
+
+```go
+field := []m.Vector{
+    m.MakeVector(1, 1, 1, 0),   // at (1,1), pointing right
+    m.MakeVector(2, 1, 0, 1),   // at (2,1), pointing up
+    m.MakeVector(3, 1, -1, -1), // at (3,1), pointing down-left
+}
+
+diagram.VectorField(field,
+    m.UsingAxes(m.XAxis, m.YAxis),
+    m.UsingVectorScale(20),   // pixels per data unit (default 20)
+    m.UsingArrowHead(10, 7),  // head length and width in pixels
+    m.UsingTitle("Flow"),     // optional legend entry
+)
+```
+
+Positions are projected through the selected axes. Components are always scaled by the same pixels-per-unit factor, so axis ranges, log projections and a non-square plotting area never change the *direction* an arrow points. Zero-length vectors and samples with non-finite values are skipped; arrows are clipped to the plotting area; arrow heads are clamped to their arrow length.
