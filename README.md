@@ -119,5 +119,26 @@ func main() {
 }
 ```
 
+## Time axes
+
+`TimeTicker` treats time as linear and places ticks at fixed second intervals,
+which is fine for short, uniform ranges. For axes shown in a local calendar —
+ranges spanning days or months, or zones with daylight-saving transitions — use
+`CalendarTicker` instead:
+
+```go
+location, _ := time.LoadLocation("America/New_York")
+ticker := diagram.CalendarTicker(location, margaid.DayTicks, "Jan 2")
+diagram.Axis(series, margaid.XAxis, ticker, false, "Local time")
+```
+
+`CalendarTicker` aligns ticks to local hour, day or month boundaries in the
+explicitly supplied location. Tick positions remain projected from the real
+instants, so hours skipped by a spring-forward transition get no tick, repeated
+fall-back hours get a tick per real occurrence, and months of varying length are
+handled by calendar arithmetic. Labels use the given Go time layout and are
+thinned with calendar-friendly strides when the range is too dense. `TimeTicker`
+keeps its original fixed-interval behavior.
+
 ## Documentation
 For more details, check the [reference documentation](https://pkg.go.dev/github.com/erkkah/margaid).
