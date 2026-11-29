@@ -14,6 +14,8 @@ Margaid plots series of data to an SVG image. Series can be capped by size or ti
 
 Plots are drawn using straight lines, smooth lines or bars.
 
+Directed acyclic flow graphs can be drawn as Sankey diagrams: labeled nodes with non-negative weighted edges are assigned to topological layers, node heights and flow band widths are proportional to the represented flow.
+
 Each axis has a fixed or automatic range, linear or log projection, configurable labels and optional grid lines.
 
 Plot colors are automatically picked for each new plot, trying to spread them in hue and saturation to get a good mix.
@@ -118,6 +120,31 @@ func main() {
     diagram.Render(os.Stdout)
 }
 ```
+
+## Sankey flow graphs
+
+To show how flow moves between the stages of a pipeline, use `Sankey` with a set of labeled nodes and non-negative weighted edges. Nodes are placed in topological layers, and the rendered height of a node or flow band is proportional to its flow. Incoming and outgoing band widths at each node sum to its in-flow and out-flow.
+
+```go
+diagram := margaid.New(800, 600)
+
+nodes := []margaid.SankeyNode{
+    {Label: "A"}, {Label: "B"}, {Label: "C"}, {Label: "D"},
+}
+edges := []margaid.SankeyEdge{
+    {From: "A", To: "B", Weight: 2},
+    {From: "A", To: "C", Weight: 1},
+    {From: "B", To: "D", Weight: 2},
+    {From: "C", To: "D", Weight: 1},
+}
+
+err := diagram.Sankey(nodes, edges)
+if err != nil {
+    // Unknown endpoints, negative/non-finite weights or cyclic input
+}
+```
+
+Node bar width and the gap between nodes can be tuned with `WithSankeyNodeWidth` and `WithSankeyNodeGap`. Zero-weight edges and disconnected nodes are drawn without flow, while duplicate labels, unknown edge endpoints, negative or non-finite weights and cyclic graphs return an error.
 
 ## Documentation
 For more details, check the [reference documentation](https://pkg.go.dev/github.com/erkkah/margaid).
