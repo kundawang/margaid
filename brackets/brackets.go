@@ -5,6 +5,7 @@ import (
 	"container/list"
 	"encoding/xml"
 	"fmt"
+	"sort"
 	"strings"
 )
 
@@ -35,10 +36,18 @@ func (am Attributes) Clone() Attributes {
 }
 
 func (am Attributes) String() string {
-	attributes := []string{}
+	// Sort the attribute names to keep the rendered output stable.
+	// Map iteration order is randomized in Go, and byte-stable SVG
+	// output is useful for caching and diffing.
+	names := make([]string, 0, len(am))
+	for k := range am {
+		names = append(names, k)
+	}
+	sort.Strings(names)
 
-	for k, v := range am {
-		attributes = append(attributes, fmt.Sprintf("%s=%q", k, v))
+	attributes := make([]string, 0, len(names))
+	for _, k := range names {
+		attributes = append(attributes, fmt.Sprintf("%s=%q", k, am[k]))
 	}
 
 	return strings.Join(attributes, " ")

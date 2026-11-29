@@ -18,6 +18,8 @@ Each axis has a fixed or automatic range, linear or log projection, configurable
 
 Plot colors are automatically picked for each new plot, trying to spread them in hue and saturation to get a good mix.
 
+Data points can be labeled with `Annotate`, which places each label box in a free spot around its point and connects the two with a leader line. Labels are kept inside the chart frame and away from other labels and annotated points; when no free spot exists, a deterministic fallback picks the least-overlapping position.
+
 There is no clever layout or layering going on. Each new command draws on top of the results from previous commands.
 
 ## Getting started
